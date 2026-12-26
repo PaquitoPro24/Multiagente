@@ -2,43 +2,148 @@
   padding: 10px;
   border: 1px solid #1B2A24;
   background: #060b09;
-  display: inline-block;
 }
 
-.row {
+.map-header {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.map-status::before {
+  content: "● ";
+}
+
+.map-status.paused {
+  color: #FFB066;
+}
+
+.map-status.complete {
+  color: #FFFFFF;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+}
+
+.map-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.map-legend .drone { color: #48FF7A; }
+.map-legend .victim { color: #FF9933; }
+.map-legend .base { color: #4DA9FF; }
+.map-legend .obstacle { color: #9AA39E; }
+
+.map-view {
+  position: relative;
+}
+
+.map-view svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.map-view text {
+  font-family: "Share Tech Mono", monospace;
+  text-anchor: middle;
 }
 
 .cell {
-  width: 26px;
-  height: 26px;
-  margin: 2px;
-  border-radius: 4px;
-  background: #101613;
-  border: 1px solid #1B2A24;
-  transition: 0.12s;
+  fill: #101613;
+  stroke: #1B2A24;
+  stroke-width: 0.035;
 }
 
-/* Obstáculos */
 .cell.obstacle {
-  background: #3A3F3C;
+  fill: #4A514D;
+  stroke: #5B645F;
 }
 
-/* Víctimas */
-.cell.victim {
-  background: #FF9933;
-  box-shadow: 0 0 12px #FF9933;
+.map-view .base {
+  fill: #2898FF;
+  filter: drop-shadow(0 0 0.2px #2898FF);
 }
 
-/* Base */
-.cell.base {
-  background: #2898FF;
-  box-shadow: 0 0 12px #2898FF;
+.base-count {
+  fill: #FFFFFF;
+  font-size: 0.55px;
 }
 
-/* Drone */
-.cell.drone {
-  background: #48FF7A;
-  box-shadow: 0 0 14px #48FF7A;
-  transform: scale(1.15);
+.map-view .victim {
+  filter: drop-shadow(0 0 0.15px #FF9933);
+}
+
+.rescued {
+  fill: #5FA876;
+  font-size: 0.55px;
+}
+
+.route {
+  fill: none;
+  stroke: #48FF7A;
+  stroke-opacity: 0.45;
+  stroke-width: 0.07;
+  stroke-dasharray: 0.18 0.14;
+}
+
+/* El dron se desliza de celda a celda durante lo que dura un tick */
+.map-view .drone {
+  transition: transform var(--tick) linear;
+  filter: drop-shadow(0 0 0.15px #48FF7A);
+}
+
+.map-view .drone text {
+  fill: #FFFFFF;
+  stroke: #060b09;
+  stroke-width: 0.12;
+  paint-order: stroke;
+  font-size: 0.42px;
+}
+
+/* En la base se apilan: se muestra el recuento en lugar de cada dron */
+.map-view .drone.parked {
+  opacity: 0;
+  transition: transform var(--tick) linear, opacity 0s var(--tick);
+}
+
+/* Visión nocturna: fósforo verde, viñeta y líneas de barrido */
+.night-vision .map-view svg {
+  filter: grayscale(1) brightness(1.35) sepia(1) hue-rotate(62deg) saturate(3.5);
+}
+
+.night-vision .cell.obstacle {
+  fill: #29302C;
+  stroke: #3A433E;
+}
+
+.night-vision .map-view .base {
+  fill: #E0E0E0;
+}
+
+.night-vision .base-count {
+  fill: #101613;
+}
+
+.night-vision .map-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse, transparent 55%, rgba(0, 0, 0, 0.7));
 }

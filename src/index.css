@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 @import "./styles/tactical.css";
 
 * {
@@ -11,4 +10,11 @@ body {
   background: #0A0F0D;
   color: #7CFF9A;
   font-family: "Share Tech Mono", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -35,3 +35,27 @@
 @keyframes sweep {
   100% { transform: rotate(360deg); }
 }
+
+.blip {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+}
+
+.blip.drone {
+  background: #48FF7A;
+  box-shadow: 0 0 6px #48FF7A;
+}
+
+.blip.victim {
+  background: #FF9933;
+  box-shadow: 0 0 6px #FF9933;
+}
+
+.radar-caption {
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 10px;
+}

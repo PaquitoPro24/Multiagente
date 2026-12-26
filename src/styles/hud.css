@@ -4,6 +4,7 @@
   border-radius: 8px;
   background: #050b08;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  font-size: 13px;
 }
 
 .hud h2 {
@@ -12,7 +13,29 @@
   letter-spacing: 1px;
 }
 
-.hud p {
-  font-size: 13px;
-  margin-bottom: 3px;
+.hud dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 3px;
+  margin-bottom: 14px;
+}
+
+.hud dd {
+  text-align: right;
+}
+
+.hud ul {
+  list-style: none;
+}
+
+.hud li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.hud li.idle,
+.hud li.returning {
+  color: #5FA876;
 }

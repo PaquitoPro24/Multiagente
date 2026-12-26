@@ -1,55 +1,59 @@
-// Búsqueda BFS simple en grid (puedes mejorar a A* después si quieres)
+// Rutas en el grid mediante "campos de distancia": un único BFS desde el
+// objetivo da la distancia real desde todas las celdas a la vez. Así, una sola
+// búsqueda sirve para que todos los drones pujen por una víctima y para que el
+// ganador vuele hasta ella (basta con bajar siempre a una celda más cercana).
 
-export function findPath(grid, start, goal) {
-  const height = grid.length;
-  const width = grid[0].length;
-  const OBSTACLE = "#";
+export const OBSTACLE = "#";
 
-  const inside = (x, y) =>
-    x >= 0 && x < width && y >= 0 && y < height;
+const DIRS = [
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+  { x: 0, y: -1 },
+];
 
-  const queue = [];
-  const cameFrom = {};
-  const key = (x, y) => `${x},${y}`;
+export const samePos = (a, b) => a.x === b.x && a.y === b.y;
 
-  queue.push(start);
-  cameFrom[key(start.x, start.y)] = null;
+export function neighbors(grid, { x, y }) {
+  return DIRS.map((d) => ({ x: x + d.x, y: y + d.y })).filter(
+    (p) => grid[p.y]?.[p.x] !== undefined && grid[p.y][p.x] !== OBSTACLE
+  );
+}
 
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (current.x === goal.x && current.y === goal.y) break;
+// Matriz con los pasos que hay desde cada celda hasta `goal`.
+// Las celdas sin camino (y los obstáculos) valen Infinity.
+export function distanceField(grid, goal) {
+  const field = grid.map((row) => row.map(() => Infinity));
+  field[goal.y][goal.x] = 0;
 
-    const dirs = [
-      { x: 1, y: 0 },
-      { x: -1, y: 0 },
-      { x: 0, y: 1 },
-      { x: 0, y: -1 }
-    ];
-
-    for (const d of dirs) {
-      const nx = current.x + d.x;
-      const ny = current.y + d.y;
-      if (!inside(nx, ny)) continue;
-      if (grid[ny][nx] === OBSTACLE) continue;
-
-      const k = key(nx, ny);
-      if (cameFrom[k] !== undefined) continue;
-
-      cameFrom[k] = current;
-      queue.push({ x: nx, y: ny });
+  const queue = [goal];
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i];
+    for (const n of neighbors(grid, current)) {
+      if (field[n.y][n.x] !== Infinity) continue;
+      field[n.y][n.x] = field[current.y][current.x] + 1;
+      queue.push(n);
     }
   }
+  return field;
+}
 
-  const goalKey = key(goal.x, goal.y);
-  if (cameFrom[goalKey] === undefined) return [];
+// Celdas vecinas que acercan un paso al objetivo del campo.
+export function closerCells(grid, field, pos) {
+  const here = field[pos.y][pos.x];
+  return neighbors(grid, pos).filter((n) => field[n.y][n.x] < here);
+}
 
-  // reconstruir ruta
-  let path = [];
-  let cur = goal;
-  while (cur) {
-    path.push(cur);
-    cur = cameFrom[key(cur.x, cur.y)];
+// Ruta más corta de `start` a `goal`, ambos incluidos. [] si no hay camino.
+export function findPath(grid, start, goal) {
+  const field = distanceField(grid, goal);
+  if (field[start.y][start.x] === Infinity) return [];
+
+  const path = [start];
+  let current = start;
+  while (!samePos(current, goal)) {
+    current = closerCells(grid, field, current)[0];
+    path.push(current);
   }
-  path.reverse();
   return path;
 }

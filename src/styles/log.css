@@ -1,0 +1,42 @@
+.mission-log {
+  border: 1px solid #1B2A24;
+  border-radius: 8px;
+  padding: 10px;
+  background: #040806;
+}
+
+.mission-log h2 {
+  font-size: 16px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.mission-log ol {
+  height: 220px;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mission-log li {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.mission-log .tick {
+  color: #5FA876;
+}
+
+.mission-log .rescue {
+  color: #FFB066;
+}
+
+.mission-log .swap {
+  color: #7CC4FF;
+}
+
+.mission-log .complete {
+  color: #FFFFFF;
+}

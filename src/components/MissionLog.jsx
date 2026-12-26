@@ -1,20 +1,17 @@
+import "../styles/log.css";
+
 export default function MissionLog({ log }) {
   return (
-    <div
-      style={{
-        flex: 1,
-        border: "1px solid #1B2A24",
-        borderRadius: "8px",
-        padding: "8px",
-        background: "#040806",
-        overflowY: "auto",
-        fontSize: "12px"
-      }}
-    >
-      <h3 style={{ marginBottom: "6px" }}>MISSION LOG</h3>
-      {log.map((entry, i) => (
-        <p key={i}>▶ {entry}</p>
-      ))}
+    <div className="mission-log">
+      <h2>MISSION LOG</h2>
+      <ol role="log" tabIndex={0} aria-label="Mission log, newest first">
+        {[...log].reverse().map((event) => (
+          <li key={event.id} className={event.type}>
+            <span className="tick">{String(event.tick).padStart(3, "0")}</span>
+            {event.text}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

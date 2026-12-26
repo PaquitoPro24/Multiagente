@@ -1,34 +1,48 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import MapGrid from "../components/MapGrid";
 import Radar from "../components/Radar";
 import HUD from "../components/HUD";
 import MissionLog from "../components/MissionLog";
 import ControlPanel from "../components/ControlPanel";
-import { createSimulation } from "../logic/simulation";
+import { DEFAULT_CONFIG, createMission, stepMission } from "../logic/simulation";
+import { randomSeed } from "../logic/rng";
+
+const BASE_TICK_MS = 300;
 
 export default function Home() {
-  const [sim, setSim] = useState(null);
-  const [state, setState] = useState(null);
-  const [log, setLog] = useState([]);
+  const [config, setConfig] = useState(DEFAULT_CONFIG);
+  const [mission, setMission] = useState(() =>
+    createMission(randomSeed(), DEFAULT_CONFIG)
+  );
+  const [run, setRun] = useState(0); // cambia con cada misión para reiniciar el mapa
+  const [running, setRunning] = useState(true);
+  const [speed, setSpeed] = useState(1);
+  const [nightVision, setNightVision] = useState(false);
+
+  const tickMs = BASE_TICK_MS / speed;
+  const active = running && !mission.complete;
 
   useEffect(() => {
-    const s = createSimulation();
-    setSim(s);
-    setState({ grid: s.grid, drones: s.drones, victims: s.victims });
-
-    const interval = setInterval(() => {
-      const next = s.step();
-      setState({ ...next });
-      setLog(l => [`Drones moving...`, ...l.slice(0, 30)]);
-    }, 300);
-
+    if (!active) return;
+    const interval = setInterval(() => setMission(stepMission), tickMs);
     return () => clearInterval(interval);
-  }, []);
+  }, [active, tickMs]);
 
-  if (!state) return <p style={{ color: "#7CFF9A" }}>Loading tactical interface...</p>;
+  function start(seed, nextConfig = config) {
+    setMission(createMission(seed, nextConfig));
+    setRun((r) => r + 1);
+  }
+
+  function changeConfig(change) {
+    const next = { ...config, ...change };
+    setConfig(next);
+    start(mission.seed, next);
+  }
+
+  const status = mission.complete ? "complete" : running ? "running" : "paused";
 
   return (
-    <div className="tactical-screen">
+    <div className={`tactical-screen${nightVision ? " night-vision" : ""}`}>
       <h1 className="tactical-title">🛰 TACTICAL UAV RESCUE SYSTEM</h1>
       <p className="tactical-subtitle">
         Real-time multi-agent drone coordination over disaster zone.
@@ -36,20 +50,29 @@ export default function Home() {
 
       <div className="tactical-layout">
         <div className="left-panel">
-          <Radar />
-          <HUD victims={state.victims} drones={state.drones} />
+          <Radar mission={mission} />
+          <HUD mission={mission} />
         </div>
 
         <div className="center-panel">
-          <MapGrid grid={state.grid} drones={state.drones} />
+          <MapGrid key={run} mission={mission} status={status} tickMs={tickMs} />
         </div>
 
         <div className="right-panel">
-          <MissionLog log={log} />
           <ControlPanel
-            reset={() => window.location.reload()}
-            toggleVision={() => alert("Night Vision Mode (demo)")}
+            config={config}
+            onConfig={changeConfig}
+            speed={speed}
+            onSpeed={setSpeed}
+            status={status}
+            onToggleRun={() => setRunning(!running)}
+            onStep={() => setMission(stepMission)}
+            onRestart={() => start(mission.seed)}
+            onNewMap={() => start(randomSeed())}
+            nightVision={nightVision}
+            onToggleVision={() => setNightVision(!nightVision)}
           />
+          <MissionLog log={mission.log} />
         </div>
       </div>
     </div>
