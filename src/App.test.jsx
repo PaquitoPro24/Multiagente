@@ -4,7 +4,7 @@ import App from "./App";
 
 it("la interfaz se renderiza con una misión nueva", () => {
   const html = renderToStaticMarkup(<App />);
-  expect(html).toContain("TACTICAL UAV RESCUE SYSTEM");
-  expect(html).toContain("UAV-3");
-  expect(html).toContain("IN PROGRESS");
+  expect(html).toContain("Tactical UAV Rescue");
+  expect(html).toContain("Five people waiting");
+  expect(html.match(/class="lane"/g)).toHaveLength(3);
 });

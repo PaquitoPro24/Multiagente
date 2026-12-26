@@ -1,149 +1,240 @@
-.map-container {
-  padding: 10px;
-  border: 1px solid #1B2A24;
-  background: #060b09;
-}
-
-.map-header {
+.map {
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-bottom: 10px;
-  font-size: 13px;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.map-status::before {
-  content: "● ";
-}
-
-.map-status.paused {
-  color: #FFB066;
-}
-
-.map-status.complete {
-  color: #FFFFFF;
-}
-
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  list-style: none;
-}
-
-.map-legend li::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 3px;
-  background: currentColor;
-}
-
-.map-legend .drone { color: #48FF7A; }
-.map-legend .victim { color: #FF9933; }
-.map-legend .base { color: #4DA9FF; }
-.map-legend .obstacle { color: #9AA39E; }
-
-.map-view {
+.map-frame {
+  flex: 1;
   position: relative;
+  min-height: 440px;
 }
 
-.map-view svg {
-  display: block;
+.map-frame svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  overflow: visible;
+  height: 100%;
 }
 
-.map-view text {
-  font-family: "Share Tech Mono", monospace;
+.map text {
+  font-family: "B612", sans-serif;
   text-anchor: middle;
 }
 
-.cell {
-  fill: #101613;
-  stroke: #1B2A24;
-  stroke-width: 0.035;
+.map figcaption {
+  max-width: 68ch;
 }
 
-.cell.obstacle {
-  fill: #4A514D;
-  stroke: #5B645F;
+.zone {
+  fill: var(--street);
 }
 
-.map-view .base {
-  fill: #2898FF;
-  filter: drop-shadow(0 0 0.2px #2898FF);
+.coordinates {
+  fill: var(--ink-soft);
+  font-size: 0.36px;
 }
 
-.base-count {
-  fill: #FFFFFF;
-  font-size: 0.55px;
+.apron rect {
+  fill: var(--street);
 }
 
-.map-view .victim {
-  filter: drop-shadow(0 0 0.15px #FF9933);
+#crossings path {
+  stroke: var(--shadow);
+  stroke-width: 0.03;
 }
 
-.rescued {
-  fill: #5FA876;
-  font-size: 0.55px;
+.apron circle,
+.helipad circle {
+  fill: none;
+  stroke: var(--shadow);
+  stroke-width: 0.05;
 }
 
+.helipad circle,
+.helipad path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.07;
+}
+
+/* Ciudad */
+.city .shadow { fill: var(--shadow); }
+.city .wall { fill: var(--wall); }
+.city .roof { fill: var(--roof); }
+
+.city .slab { fill: var(--roof-line); }
+.city .dust { fill: var(--shadow); }
+
+.city .lines {
+  fill: none;
+  stroke: var(--roof-line);
+  stroke-width: 0.04;
+}
+
+.city .hut {
+  fill: var(--roof);
+  stroke: var(--roof-line);
+  stroke-width: 0.03;
+}
+
+/* Rutas y rescates */
 .route {
   fill: none;
-  stroke: #48FF7A;
-  stroke-opacity: 0.45;
-  stroke-width: 0.07;
-  stroke-dasharray: 0.18 0.14;
+  stroke: currentColor;
+  stroke-width: 0.085;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--length);
+  stroke-dashoffset: var(--flown);
+  animation: reel-in var(--tick) linear;
 }
 
-/* El dron se desliza de celda a celda durante lo que dura un tick */
-.map-view .drone {
-  transition: transform var(--tick) linear;
-  filter: drop-shadow(0 0 0.15px #48FF7A);
+@keyframes reel-in {
+  from {
+    stroke-dashoffset: 0;
+  }
 }
 
-.map-view .drone text {
-  fill: #FFFFFF;
-  stroke: #060b09;
+.rescue-mark {
+  fill: currentColor;
+  stroke: var(--street);
+  stroke-width: 0.06;
+}
+
+/* Personas: tinta mientras nadie va a por ellas, y luego el color del dron */
+.person {
+  color: var(--ink);
+}
+
+.person * {
+  transition: stroke 0.25s, fill 0.25s;
+}
+
+.person-ring {
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+
+.person-halo,
+.person-figure {
+  fill: currentColor;
+  stroke: currentColor;
   stroke-width: 0.12;
-  paint-order: stroke;
-  font-size: 0.42px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* En la base se apilan: se muestra el recuento en lugar de cada dron */
-.map-view .drone.parked {
-  opacity: 0;
-  transition: transform var(--tick) linear, opacity 0s var(--tick);
+.person-halo {
+  stroke: var(--street);
+  stroke-width: 0.26;
 }
 
-/* Visión nocturna: fósforo verde, viñeta y líneas de barrido */
-.night-vision .map-view svg {
-  filter: grayscale(1) brightness(1.35) sepia(1) hue-rotate(62deg) saturate(3.5);
+.person path {
+  fill: none;
 }
 
-.night-vision .cell.obstacle {
-  fill: #29302C;
-  stroke: #3A433E;
+.person-figure circle {
+  stroke: none;
 }
 
-.night-vision .map-view .base {
-  fill: #E0E0E0;
+/* Drones */
+.map .drone {
+  transition: transform var(--tick) linear;
 }
 
-.night-vision .base-count {
-  fill: #101613;
+.drone-airframe {
+  transform: translateY(-0.25px);
+  transition: transform var(--tick);
 }
 
-.night-vision .map-view::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse, transparent 55%, rgba(0, 0, 0, 0.7));
+.drone-shadow {
+  fill: #000;
+  fill-opacity: 0.2;
+  transition: transform var(--tick), opacity var(--tick);
+}
+
+.drone.parked .drone-airframe {
+  transform: none;
+}
+
+.drone.parked .drone-shadow {
+  transform: translate(-0.18px, -0.08px);
+}
+
+/* Solo de noche: cada dron ilumina la zona que sobrevuela */
+.searchlights {
+  opacity: var(--searchlight);
+}
+
+.searchlights circle {
+  transition: transform var(--tick) linear;
+}
+
+.drone-arms {
+  stroke: currentColor;
+  stroke-width: 0.07;
+}
+
+.drone-rotor {
+  fill: currentColor;
+  fill-opacity: 0.3;
+  stroke: currentColor;
+  stroke-width: 0.03;
+}
+
+.drone-body {
+  fill: currentColor;
+  stroke: var(--sheet);
+  stroke-width: 0.045;
+}
+
+.drone-number {
+  fill: var(--on-agent);
+  font-family: "B612", sans-serif;
+  font-size: 0.36px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* Iconos dentro de textos y listas */
+.badge {
+  width: 28px;
+  height: 25px;
+  vertical-align: -7px;
+}
+
+.badge.person {
+  width: 20px;
+  height: 25px;
+  vertical-align: -6px;
+}
+
+@media (max-width: 1023px) {
+  .map {
+    background: var(--field);
+    padding: 16px clamp(8px, 2vw, 24px);
+  }
+
+  .map-frame {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 22.45 / 16.45;
+  }
+
+  .map figcaption {
+    padding-inline: 8px;
+  }
+}
+
+/* En pantallas estrechas las celdas son pequeñas: se agrandan los agentes */
+@media (max-width: 640px) {
+  .map-frame .person > *,
+  .map-frame .drone-airframe > * {
+    transform: scale(1.35);
+  }
+
+  .coordinates {
+    font-size: 0.55px;
+  }
 }

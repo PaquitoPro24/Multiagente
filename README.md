@@ -1,9 +1,10 @@
 # Sistema Multiagente: Tactical UAV Rescue
 
-Simulador de rescate con drones. Una flota se reparte las víctimas de una zona
-de desastre, las alcanza esquivando obstáculos y vuelve a la base.
+Simulador de rescate con drones. Una flota se reparte a las personas atrapadas
+en una ciudad, llega hasta ellas esquivando edificios y vuelve a la base.
 
-![Captura de una misión en curso](docs/captura.png)
+![Misión en curso, de día](docs/captura.png)
+![Misión en curso, de noche](docs/captura-noche.png)
 
 ## Puesta en marcha
 
@@ -40,16 +41,27 @@ distancia de todos los drones a la vez, que es justo lo que necesita la subasta.
 Los mapas salen de una semilla, visible en el panel, y solo se colocan
 obstáculos que no aíslen ninguna zona: todas las víctimas son alcanzables.
 
-## Controles
+## Cómo leer la interfaz
+
+El color pertenece a los drones y todo lo demás es neutro. Una persona sin dron
+se dibuja en tinta; cuando un dron gana la subasta, la persona toma su color. Si
+dos drones intercambian objetivos, los colores se intercambian con ellos.
+
+La línea de tiempo muestra una fila por dron: barra gruesa mientras va a por
+alguien, punto al llegar, línea fina de vuelta a la base y un enlace vertical
+cuando dos drones intercambian objetivos.
+
+Cada dron lleva también su número, porque ocho colores no se distinguen todos
+con daltonismo. Los colores están en `src/index.css`, uno por dron y modo.
 
 | Control | Efecto |
 | --- | --- |
-| Pause / Resume, Step | Detiene la misión o la avanza tick a tick |
+| Pause / Resume, Step | Detiene la misión o la avanza paso a paso |
 | Restart | Repite el mismo mapa desde el principio |
-| New map | Genera un mapa con otra semilla |
-| Night vision | Cambia el mapa a visión nocturna |
 | Speed | Velocidad de la simulación |
-| Drones, Victims, Obstacles | Reinicia la misión con los nuevos valores |
+| Drones, People, Buildings | Reinicia la misión con los nuevos valores |
+| New map | Genera un mapa con otra semilla |
+| Night | Cambia toda la interfaz a modo noche |
 
 ## Estructura
 
@@ -58,9 +70,17 @@ src/
 ├── logic/
 │   ├── simulation.js    motor: generación, subasta, movimiento y rescate
 │   ├── pathfinding.js   distancias y rutas en el grid
-│   └── rng.js           números aleatorios con semilla
-├── components/          mapa, radar, estado, registro y controles
+│   ├── rng.js           números aleatorios con semilla
+│   ├── timeline.js      tramos de vuelo para la línea de tiempo
+│   └── wording.js       textos que dependen del estado de la misión
+├── components/
+│   ├── CityMap.jsx      mapa: rutas, personas y drones
+│   ├── City.jsx         edificios y escombros
+│   ├── Flights.jsx      línea de tiempo
+│   ├── Events.jsx       registro de lo ocurrido
+│   └── ...              iconos y controles
 ├── pages/Home.jsx       conecta el motor con la interfaz
+├── index.css            colores de día y de noche, y tipografía
 └── styles/
 ```
 

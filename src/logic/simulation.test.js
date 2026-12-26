@@ -99,6 +99,7 @@ const scenario = (grid, victims, drones) => ({
     targetId,
     rescues: 0,
     distance: 0,
+    track: [],
   })),
   log: [],
 });
@@ -123,9 +124,12 @@ describe("stepMission", () => {
         expect(state.drones.every((d) => droneStatus(state, d) === "idle")).toBe(
           true
         );
-        expect(state.drones.reduce((n, d) => n + d.rescues, 0)).toBe(
-          state.victims.length
-        );
+        for (const d of state.drones) {
+          expect(d.track).toHaveLength(state.tick);
+          expect(state.victims.filter((v) => v.rescuedBy === d.id)).toHaveLength(
+            d.rescues
+          );
+        }
       }
     }
   );

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import MapGrid from "../components/MapGrid";
-import Radar from "../components/Radar";
-import HUD from "../components/HUD";
-import MissionLog from "../components/MissionLog";
-import ControlPanel from "../components/ControlPanel";
-import { DEFAULT_CONFIG, createMission, stepMission } from "../logic/simulation";
+import CityMap from "../components/CityMap";
+import Events from "../components/Events";
+import Flights from "../components/Flights";
+import Playback from "../components/Playback";
+import Scenario from "../components/Scenario";
 import { randomSeed } from "../logic/rng";
+import { DEFAULT_CONFIG, createMission, stepMission } from "../logic/simulation";
+import { headline, situation } from "../logic/wording";
+import "../styles/layout.css";
 
 const BASE_TICK_MS = 300;
 
@@ -17,7 +19,7 @@ export default function Home() {
   const [run, setRun] = useState(0); // cambia con cada misión para reiniciar el mapa
   const [running, setRunning] = useState(true);
   const [speed, setSpeed] = useState(1);
-  const [nightVision, setNightVision] = useState(false);
+  const [night, setNight] = useState(false);
 
   const tickMs = BASE_TICK_MS / speed;
   const active = running && !mission.complete;
@@ -27,6 +29,10 @@ export default function Home() {
     const interval = setInterval(() => setMission(stepMission), tickMs);
     return () => clearInterval(interval);
   }, [active, tickMs]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("night", night);
+  }, [night]);
 
   function start(seed, nextConfig = config) {
     setMission(createMission(seed, nextConfig));
@@ -39,42 +45,39 @@ export default function Home() {
     start(mission.seed, next);
   }
 
-  const status = mission.complete ? "complete" : running ? "running" : "paused";
-
   return (
-    <div className={`tactical-screen${nightVision ? " night-vision" : ""}`}>
-      <h1 className="tactical-title">🛰 TACTICAL UAV RESCUE SYSTEM</h1>
-      <p className="tactical-subtitle">
-        Real-time multi-agent drone coordination over disaster zone.
-      </p>
-
-      <div className="tactical-layout">
-        <div className="left-panel">
-          <Radar mission={mission} />
-          <HUD mission={mission} />
-        </div>
-
-        <div className="center-panel">
-          <MapGrid key={run} mission={mission} status={status} tickMs={tickMs} />
-        </div>
-
-        <div className="right-panel">
-          <ControlPanel
-            config={config}
-            onConfig={changeConfig}
-            speed={speed}
-            onSpeed={setSpeed}
-            status={status}
-            onToggleRun={() => setRunning(!running)}
-            onStep={() => setMission(stepMission)}
-            onRestart={() => start(mission.seed)}
-            onNewMap={() => start(randomSeed())}
-            nightVision={nightVision}
-            onToggleVision={() => setNightVision(!nightVision)}
-          />
-          <MissionLog log={mission.log} />
-        </div>
+    <main className="app">
+      <div className="sheet">
+        <header className="brief">
+          <h1>Tactical UAV Rescue</h1>
+          <div role="status">
+            <p className="headline">{headline(mission)}</p>
+            <p className="situation">{situation(mission)}</p>
+          </div>
+        </header>
+        <Flights mission={mission} />
+        <Playback
+          complete={mission.complete}
+          running={running}
+          speed={speed}
+          onToggleRun={() => setRunning(!running)}
+          onStep={() => setMission(stepMission)}
+          onRestart={() => start(mission.seed)}
+          onSpeed={setSpeed}
+        />
+        <Events mission={mission} />
       </div>
-    </div>
+
+      <div className="field">
+        <CityMap key={run} mission={mission} tickMs={tickMs} />
+        <Scenario
+          config={config}
+          night={night}
+          onConfig={changeConfig}
+          onNewMap={() => start(randomSeed())}
+          onToggleNight={() => setNight(!night)}
+        />
+      </div>
+    </main>
   );
 }

@@ -1,15 +1,91 @@
-@import "./styles/tactical.css";
+/* El color pertenece a los agentes: cada dron tiene el suyo y todo lo demás es
+   neutro. Las dos paletas están comprobadas con las 28 parejas de drones. */
+:root {
+  color-scheme: light;
 
-* {
+  --agent-1: #990f05;
+  --agent-2: #254df3;
+  --agent-3: #128152;
+  --agent-4: #d80fa5;
+  --agent-5: #93620b;
+  --agent-6: #8906cb;
+  --agent-7: #0c7bb0;
+  --agent-8: #ec0036;
+  --on-agent: #ffffff;
+
+  --ink: #13212e;
+  --ink-soft: #4c5c68;
+  --line: #d5dcde;
+  --sheet: #ffffff;
+  --field: #b9c7c7;
+
+  --street: #cbd5d3;
+  --shadow: #aab8b8;
+  --roof: #ffffff;
+  --roof-line: #d3dcdc;
+  --wall: #8698a0;
+  --searchlight: 0;
+}
+
+:root.night {
+  color-scheme: dark;
+
+  --agent-1: #cb5e0a;
+  --agent-2: #7c8ff9;
+  --agent-3: #13b792;
+  --agent-4: #f535d2;
+  --agent-5: #ad9b08;
+  --agent-6: #ab4afb;
+  --agent-7: #0587ac;
+  --agent-8: #fd0c63;
+  --on-agent: #0b1020;
+
+  --ink: #eef2fb;
+  --ink-soft: #a9b4cf;
+  --line: #2f3a5a;
+  --sheet: #121829;
+  --field: #161e35;
+
+  --street: #1c2540;
+  --shadow: #141b30;
+  --roof: #3a4770;
+  --roof-line: #4d5b88;
+  --wall: #242e4f;
+  --searchlight: 1;
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 body {
-  background: #0A0F0D;
-  color: #7CFF9A;
-  font-family: "Share Tech Mono", monospace;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 400 15px/1.45 "B612", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

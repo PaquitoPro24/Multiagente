@@ -1,0 +1,116 @@
+.flights {
+  --row: 40px;
+  --label: 126px;
+  position: relative;
+}
+
+.flights li {
+  display: grid;
+  grid-template-columns: 38px calc(var(--label) - 38px) 1fr;
+  align-items: center;
+  height: var(--row);
+}
+
+.destination {
+  white-space: nowrap;
+}
+
+.lane {
+  position: relative;
+  height: 100%;
+}
+
+/* La línea fina que cruza la fila es el tiempo que el dron pasa en la base */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--line);
+}
+
+.span {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  height: 10px;
+  background: currentColor;
+}
+
+.span.returning {
+  height: 2px;
+}
+
+.rescue {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border: 2px solid var(--sheet);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0 0 auto var(--label);
+  height: calc(var(--drones) * var(--row));
+  pointer-events: none;
+}
+
+.swap {
+  position: absolute;
+  top: calc((var(--first) + 0.5) * var(--row));
+  height: calc(var(--rows) * var(--row));
+  width: 12px;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+
+.swap::before {
+  content: "";
+  position: absolute;
+  inset: 0 5px;
+  background: var(--ink);
+}
+
+.now {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px solid var(--ink);
+}
+
+.axis {
+  position: relative;
+  height: 26px;
+  margin-left: var(--label);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.axis::before {
+  content: "Step";
+  position: absolute;
+  top: 5px;
+  right: calc(100% + 14px);
+}
+
+.key {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.axis span {
+  position: absolute;
+  top: 5px;
+  translate: -50% 0;
+}
+
+.axis span:first-child {
+  translate: 0 0;
+}
+
+.axis span:last-child {
+  translate: -100% 0;
+}

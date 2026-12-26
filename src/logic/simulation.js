@@ -34,8 +34,6 @@ export const LIMITS = {
 };
 
 const cellKey = ({ x, y }) => `${x},${y}`;
-const droneName = (drone) => `UAV-${drone.id}`;
-const victimName = (victim) => `V${victim.id}`;
 
 // ---------------------------------------------------------------- Generación
 
@@ -90,13 +88,15 @@ export function createMission(seed, config = {}) {
     base,
     victims: shuffle(free, rng)
       .slice(0, victims)
-      .map((pos, i) => ({ id: i + 1, ...pos, rescued: false })),
+      .map((pos, i) => ({ id: i + 1, ...pos, rescued: false, rescuedBy: null })),
     drones: Array.from({ length: drones }, (_, i) => ({
       id: i + 1,
       ...base,
+      from: base, // celda en la que empezó el tick
       targetId: null,
       rescues: 0,
       distance: 0,
+      track: [], // estado del dron al final de cada tick
     })),
     log: [],
   };
@@ -122,10 +122,11 @@ function runAuction(drones, victims, fields, report) {
     best.drone.targetId = best.victim.id;
     bidders.delete(best.drone);
     open.delete(best.victim);
-    report(
-      "assign",
-      `${droneName(best.drone)} wins ${victimName(best.victim)} (bid ${best.cost})`
-    );
+    report("assign", {
+      drone: best.drone.id,
+      victim: best.victim.id,
+      cost: best.cost,
+    });
   }
 }
 
@@ -169,10 +170,7 @@ function moveDrones(state, drones, fieldOf, report) {
         const headOn = samePos(wanted.get(blocker), drone);
         if (headOn) {
           [drone.targetId, blocker.targetId] = [blocker.targetId, drone.targetId];
-          report(
-            "swap",
-            `${droneName(blocker)} and ${droneName(drone)} meet head-on, swap targets`
-          );
+          report("swap", { drones: [blocker.id, drone.id] });
           canMove = false;
         }
       } else if (blocker) {
@@ -189,6 +187,7 @@ function moveDrones(state, drones, fieldOf, report) {
 
   drones.forEach(resolve);
   for (const [drone, cell] of moves) {
+    drone.from = { x: drone.x, y: drone.y };
     if (!cell) continue;
     drone.x = cell.x;
     drone.y = cell.y;
@@ -204,8 +203,9 @@ function rescueVictims(drones, victims, report) {
     if (!victim) continue;
 
     victim.rescued = true;
+    victim.rescuedBy = drone.id;
     drone.rescues++;
-    report("rescue", `${droneName(drone)} rescues ${victimName(victim)}`);
+    report("rescue", { drone: drone.id, victim: victim.id });
 
     // Puede ser una víctima de paso: quien la tuviera asignada queda libre.
     for (const d of drones) {
@@ -223,8 +223,8 @@ export function stepMission(state) {
   const drones = state.drones.map((d) => ({ ...d }));
   const victims = state.victims.map((v) => ({ ...v }));
   const events = [];
-  const report = (type, text) =>
-    events.push({ id: `${tick}-${events.length}`, tick, type, text });
+  const report = (type, data) =>
+    events.push({ id: `${tick}-${events.length}`, tick, type, ...data });
 
   const baseField = distanceField(state.grid, state.base);
   const fields = new Map(
@@ -241,13 +241,16 @@ export function stepMission(state) {
   const complete =
     victims.every((v) => v.rescued) &&
     drones.every((d) => samePos(d, state.base));
-  if (complete) report("complete", `Mission complete in ${tick} ticks`);
+  if (complete) report("complete");
 
   return {
     ...state,
     tick,
     complete,
-    drones,
+    drones: drones.map((d) => ({
+      ...d,
+      track: [...d.track, droneStatus(state, d)],
+    })),
     victims,
     log: [...state.log, ...events],
   };
